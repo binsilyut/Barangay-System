@@ -1,0 +1,1817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Barangay Dinurobo Management System (BIMS) — UI Prototype</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    /* Custom scrollbar for clean presentation screenshots */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @keyframes slideIn {
+      from { transform: translateY(12px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-fade-in {
+      animation: slideIn 0.25s ease-out forwards;
+    }
+    /* Custom Maroon Theme Overrides */
+    .maroon-gradient {
+      background: linear-gradient(135deg, #4a0710 0%, #6b0f1a 50%, #800000 100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-[#800000] selection:text-white">
+
+  <!-- TOP PROTOTYPE DEMO & ROLE SWITCHER BAR -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Seal -->
+      <div class="flex items-center gap-3">
+        <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white focus:outline-none" aria-label="Toggle Menu">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="flex items-center gap-2.5 cursor-pointer" onclick="navigateHome()">
+          <!-- Custom SVG Official Fictional Seal -->
+          <svg class="w-10 h-10 shrink-0" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="32" cy="32" r="30" fill="#800000" stroke="#F59E0B" stroke-width="3"/>
+            <circle cx="32" cy="32" r="23" stroke="#FCA5A5" stroke-width="1" stroke-dasharray="2 2"/>
+            <!-- Sun rays (Philippine motif) -->
+            <circle cx="32" cy="24" r="6" fill="#F59E0B"/>
+            <path d="M32 13V16M32 32V35M21 24H24M40 24H43M24.5 16.5L26.5 18.5M37.5 29.5L39.5 31.5M39.5 16.5L37.5 18.5M26.5 29.5L24.5 31.5" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/>
+            <!-- Pillars / Barangay Hall silhouette -->
+            <path d="M20 44H44V47H20V44ZM23 36H26V44H23V36ZM30.5 36H33.5V44H30.5V36ZM38 36H41V44H38V36ZM19 35L32 29L45 35H19Z" fill="#FFFFFF"/>
+          </svg>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold tracking-tight text-sm sm:text-base text-white">BARANGAY DINUROBO</span>
+              <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">District IV • Quezon City</span>
+            </div>
+            <p class="text-xs text-slate-400">Integrated Barangay Information & E-Services Portal (UI Prototype)</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dual Portal Role Switcher & Rubric Checklist Trigger -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="bg-slate-800 p-1 rounded-xl flex items-center border border-slate-700" role="group" aria-label="Portal Role Switcher">
+          <button id="roleResidentBtn" onclick="switchRole('resident')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-[#800000] text-white shadow">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+            <span>Resident Portal</span>
+          </button>
+          <button id="roleStaffBtn" onclick="switchRole('staff')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 text-slate-300 hover:text-white">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            <span>Staff / Admin Portal</span>
+          </button>
+        </div>
+
+        <button onclick="openChecklistModal()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm transition flex items-center gap-1.5 shadow-sm" title="View Functional Requirements Mapping">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+          <span class="hidden md:inline">Proposal Checklist</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div class="flex-1 flex max-w-7xl w-full mx-auto">
+
+    <!-- SIDEBAR NAVIGATION (Desktop + Mobile Drawer) -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-30 w-64 bg-white border-r border-slate-200 transform -translate-x-full lg:translate-x-0 lg:static lg:inset-auto transition-transform duration-200 ease-in-out flex flex-col pt-16 lg:pt-0">
+      <!-- Active User Persona Card -->
+      <div id="personaBanner" class="p-4 border-b border-red-100 bg-[#fdf2f2]">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- Navigation Links -->
+      <nav id="sidebarNav" class="flex-1 p-3 space-y-1 overflow-y-auto">
+        <!-- Populated dynamically by JS -->
+      </nav>
+
+      <!-- Prototype Notice Footer -->
+      <div class="p-4 border-t border-slate-200 bg-slate-50 text-xs text-slate-500 space-y-1">
+        <div class="flex items-center gap-1.5 font-semibold text-slate-700">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Interactive UI Prototype</span>
+        </div>
+        <p>All resident records, IDs, and case numbers shown are 100% fictional for presentation use.</p>
+      </div>
+    </aside>
+
+    <!-- Mobile Backdrop -->
+    <div id="mobileBackdrop" onclick="toggleMobileMenu(false)" class="fixed inset-0 bg-slate-900/50 z-20 hidden lg:hidden"></div>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-x-hidden">
+      <!-- Breadcrumb & Screen Identifier Banner (Great for Screenshot Labeling!) -->
+      <div class="mb-6 flex flex-wrap items-center justify-between gap-2 bg-white px-4 py-3 rounded-xl border border-slate-200 shadow-xs">
+        <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-500">
+          <span id="breadcrumbRole" class="font-semibold text-[#800000]">Resident Portal</span>
+          <span>/</span>
+          <span id="breadcrumbScreen" class="font-medium text-slate-800">Dashboard Home</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="reqBadge" class="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
+            Covers: FR-01
+          </span>
+        </div>
+      </div>
+
+      <!-- DYNAMIC SCREEN CONTAINER -->
+      <div id="screenContainer" class="animate-fade-in">
+        <!-- Active screen renders here -->
+      </div>
+    </main>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- MODAL OVERLAY CONTAINER -->
+  <div id="modalOverlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div id="modalContent" class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full overflow-hidden animate-fade-in my-8">
+      <!-- Dynamic Modal Inner HTML -->
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. FICTIONAL MOCK DATA STORE (Strictly Fictional Philippine Sample Data)
+    // =========================================================================
+    const state = {
+      role: 'resident', // 'resident' | 'staff'
+      screen: 'res-dashboard',
+      // Document Request Wizard State
+      docWizard: {
+        step: 1,
+        selectedDocId: 'brgy-clearance',
+        applicantName: 'Juan M. Dela Cruz',
+        purok: 'Purok 3 - Maharlika Street',
+        address: 'Block 4 Lot 12, Maharlika St., Brgy. Dinurobo, Quezon City',
+        contact: '0917-555-0148',
+        purpose: 'Local Employment Requirement',
+        pickupMethod: 'Barangay Hall Counter Pickup',
+        idFileName: 'QC_Citizen_ID_DelaCruz_Sample.jpg',
+        lastCreatedRef: null
+      },
+      // Sample Document Types
+      documentTypes: [
+        {
+          id: 'brgy-clearance',
+          title: 'Barangay Clearance',
+          fee: '₱50.00',
+          processingTime: '15–30 Minutes',
+          requirements: ['Valid Government or QC Citizen ID', 'Proof of Residency (Utility Bill / Cedula)'],
+          desc: 'Official certification of good moral character and residency for employment, bank, or ID applications.'
+        },
+        {
+          id: 'cert-indigency',
+          title: 'Certificate of Indigency',
+          fee: 'FREE (₱0.00)',
+          processingTime: '15 Minutes',
+          requirements: ['Valid ID', 'endorsement note (for Medical/Educational/DSWD assistance)'],
+          desc: 'Issued to qualified low-income residents availing medical, burial, scholarship, or PAO legal assistance.'
+        },
+        {
+          id: 'cert-residency',
+          title: 'Certificate of Residency',
+          fee: '₱50.00',
+          processingTime: '15–30 Minutes',
+          requirements: ['Valid ID with Barangay Dinurobo address', 'At least 6 months residency'],
+          desc: 'Verifies that the applicant is a bona fide resident of Barangay Dinurobo, District IV, Quezon City.'
+        },
+        {
+          id: 'business-clearance',
+          title: 'Barangay Business Clearance',
+          fee: '₱300.00',
+          processingTime: '1 Business Day',
+          requirements: ['DTI / SEC Registration', 'Contract of Lease or Land Title', 'Valid Owner ID'],
+          desc: 'Prerequisite clearance for Mayor’s Business Permit renewal or new micro/small enterprise registration.'
+        }
+      ],
+      // Shared Document Requests (Updated live across Resident & Staff Portals!)
+      requests: [
+        {
+          refNo: 'BRGY-2026-0839',
+          residentName: 'Juan M. Dela Cruz',
+          purok: 'Purok 3',
+          docType: 'Certificate of Residency',
+          purpose: 'PhilHealth Member Registration',
+          dateFiled: 'Dec 06, 2026',
+          fee: '₱50.00',
+          pickupMethod: 'Barangay Hall Counter Pickup',
+          status: 'Ready for Pickup',
+          remarks: 'Verified in RBI Masterlist. Ready at Window 2.'
+        },
+        {
+          refNo: 'BRGY-2026-0840',
+          residentName: 'Maria Clara Santos',
+          purok: 'Purok 1',
+          docType: 'Certificate of Indigency',
+          purpose: 'Medical Assistance (East Ave Medical Center)',
+          dateFiled: 'Dec 07, 2026',
+          fee: 'FREE',
+          pickupMethod: 'Barangay Hall Counter Pickup',
+          status: 'Under Verification',
+          remarks: 'Awaiting Barangay Secretary counter-signature.'
+        },
+        {
+          refNo: 'BRGY-2026-0841',
+          residentName: 'Pedro Penduko',
+          purok: 'Purok 5',
+          docType: 'Barangay Business Clearance',
+          purpose: 'Sari-Sari Store Permit Renewal',
+          dateFiled: 'Dec 08, 2026',
+          fee: '₱300.00',
+          pickupMethod: 'Barangay Hall Counter Pickup',
+          status: 'Submitted',
+          remarks: 'Uploaded DTI certificate under review.'
+        },
+        {
+          refNo: 'BRGY-2026-0831',
+          residentName: 'Juan M. Dela Cruz',
+          purok: 'Purok 3',
+          docType: 'Barangay Clearance',
+          purpose: 'Postal ID Application',
+          dateFiled: 'Nov 22, 2026',
+          fee: '₱50.00',
+          pickupMethod: 'Barangay Hall Counter Pickup',
+          status: 'Released',
+          remarks: 'Claimed by applicant on Nov 22, 2026.'
+        }
+      ],
+      // Fictional Registry of Barangay Inhabitants (RBI)
+      residents: [
+        {
+          rbiId: 'RBI-QC-10421',
+          name: 'Juan M. Dela Cruz',
+          age: 29,
+          sex: 'Male',
+          civilStatus: 'Single',
+          purok: 'Purok 3',
+          address: 'Block 4 Lot 12, Maharlika St.',
+          occupation: 'IT Support Specialist',
+          voter: true,
+          sectors: ['Registered Voter'],
+          contact: '0917-555-0148'
+        },
+        {
+          rbiId: 'RBI-QC-10422',
+          name: 'Maria Clara Santos',
+          age: 64,
+          sex: 'Female',
+          civilStatus: 'Widowed',
+          purok: 'Purok 1',
+          address: '24 Sampaguita Alley, Purok 1',
+          occupation: 'Retired Dressmaker',
+          voter: true,
+          sectors: ['Senior Citizen', '4Ps Beneficiary'],
+          contact: '0918-555-0192'
+        },
+        {
+          rbiId: 'RBI-QC-10423',
+          name: 'Pedro B. Penduko',
+          age: 41,
+          sex: 'Male',
+          civilStatus: 'Married',
+          purok: 'Purok 5',
+          address: 'Lot 8 Kalayaan Ext., Purok 5',
+          occupation: 'Store Owner',
+          voter: true,
+          sectors: ['Registered Voter'],
+          contact: '0920-555-0177'
+        },
+        {
+          rbiId: 'RBI-QC-10424',
+          name: 'Elena G. Reyes',
+          age: 35,
+          sex: 'Female',
+          civilStatus: 'Married',
+          purok: 'Purok 2',
+          address: '108 Mabini Compound, Purok 2',
+          occupation: 'Public School Teacher',
+          voter: true,
+          sectors: ['Solo Parent'],
+          contact: '0919-555-0133'
+        },
+        {
+          rbiId: 'RBI-QC-10425',
+          name: 'Mateo L. Magbanua',
+          age: 22,
+          sex: 'Male',
+          civilStatus: 'Single',
+          purok: 'Purok 4',
+          address: '19 Rizal Lane, Purok 4',
+          occupation: 'College Student',
+          voter: false,
+          sectors: ['PWD', 'SK Youth'],
+          contact: '0915-555-0164'
+        }
+      ],
+      // Fictional Blotter & Katarungang Pambarangay Cases
+      blotters: [
+        {
+          caseNo: 'KP-2026-0114',
+          dateFiled: 'Dec 05, 2026',
+          complainant: 'Elena G. Reyes',
+          respondent: 'Unidentified Delivery Van / Neighbor',
+          category: 'Illegal Parking / Driveway Obstruction',
+          location: 'Mabini Compound, Purok 2',
+          narrative: 'Recurring overnight blocking of shared residential alley preventing emergency tricycle access.',
+          status: 'Mediation Scheduled',
+          hearingDate: 'Dec 11, 2026 • 2:00 PM (Lupon Hall)'
+        },
+        {
+          caseNo: 'KP-2026-0112',
+          dateFiled: 'Dec 01, 2026',
+          complainant: 'Roberto Dimaculangan',
+          respondent: 'Marco Tolentino',
+          category: 'Noise Disturbance (Late-Night Videoke)',
+          location: 'Purok 4 Basketball Court Area',
+          narrative: 'Loud videoke past 10:00 PM city ordinance curfew on a weekday.',
+          status: 'Amicably Settled',
+          hearingDate: 'Settled on Dec 03, 2026'
+        },
+        {
+          caseNo: 'KP-2026-0115',
+          dateFiled: 'Dec 08, 2026',
+          complainant: 'Juan M. Dela Cruz',
+          respondent: 'Carlos Mendoza',
+          category: 'Property Boundary / Drainage Dispute',
+          location: 'Block 4 Maharlika St., Purok 3',
+          narrative: 'Rainwater downspout redirecting directly onto adjacent pedestrian pathway.',
+          status: 'Pending Hearing',
+          hearingDate: 'For Summons Issuance'
+        }
+      ],
+      // Announcements
+      announcements: [
+        {
+          id: 'ANN-01',
+          tag: 'Health & Social Services',
+          badgeColor: 'bg-emerald-100 text-emerald-800',
+          title: 'Free Medical, Dental & Anti-Rabies Vaccination Mission',
+          date: 'December 14, 2026 • 8:00 AM – 3:00 PM',
+          location: 'Barangay Dinurobo Covered Court',
+          summary: 'In partnership with QC Health Department. Bring your QC Citizen ID or Barangay Residency stub. Free maintenance medicines for registered Senior Citizens.'
+        },
+        {
+          id: 'ANN-02',
+          tag: 'Public Safety & Ordinance',
+          badgeColor: 'bg-amber-100 text-amber-800',
+          title: 'Strict Implementation of QC Ordinance No. SP-2984 (10 PM Videoke & Curfew)',
+          date: 'Effective December 1, 2026',
+          location: 'All Puroks (Purok 1 to Purok 6)',
+          summary: 'Barangay Tanod roving patrols will enforce the 10:00 PM sound-level ordinance and minor curfew hours to ensure peaceful neighborhood rest.'
+        },
+        {
+          id: 'ANN-03',
+          tag: 'Infrastructure & Advisory',
+          badgeColor: 'bg-red-100 text-[#800000]',
+          title: 'Scheduled Water Interruption & Declogging Operation',
+          date: 'December 12, 2026 • 1:00 PM – 6:00 PM',
+          location: 'Purok 3 & Purok 4 (Maharlika & Rizal St.)',
+          summary: 'Residents are advised to store sufficient water ahead of Manila Water pipeline maintenance and barangay drainage declogging.'
+        }
+      ],
+      // Proposal Functional Requirements Mapping (For Grading Rubric Verification)
+      proposalChecklist: [
+        { id: 'FR-01', name: 'Resident Dashboard & Quick Services Hub', portal: 'Resident Portal', screenId: 'res-dashboard', status: 'Implemented' },
+        { id: 'FR-02', name: 'Online Barangay Document & Clearance Request (Multi-Step Form)', portal: 'Resident Portal', screenId: 'res-request', status: 'Implemented' },
+        { id: 'FR-03', name: 'Real-Time Request Status Tracker & Reference Lookup', portal: 'Resident Portal', screenId: 'res-track', status: 'Implemented' },
+        { id: 'FR-04', name: 'Online Blotter & Community Incident Reporting', portal: 'Resident Portal', screenId: 'res-blotter', status: 'Implemented' },
+        { id: 'FR-05', name: 'Community Advisories, Programs & Emergency Hotlines', portal: 'Resident Portal', screenId: 'res-announcements', status: 'Implemented' },
+        { id: 'FR-06', name: 'Admin Executive Analytics & KPI Overview', portal: 'Staff / Admin Portal', screenId: 'staff-dashboard', status: 'Implemented' },
+        { id: 'FR-07', name: 'Document Request Verification, Approval & Release Workflow', portal: 'Staff / Admin Portal', screenId: 'staff-requests', status: 'Implemented' },
+        { id: 'FR-08', name: 'Registry of Barangay Inhabitants (RBI) Profiling & Sector Tagging', portal: 'Staff / Admin Portal', screenId: 'staff-residents', status: 'Implemented' },
+        { id: 'FR-09', name: 'Katarungang Pambarangay Blotter & Mediation Scheduling Log', portal: 'Staff / Admin Portal', screenId: 'staff-blotter', status: 'Implemented' }
+      ]
+    };
+
+    // =========================================================================
+    // 2. NAVIGATION CONFIGURATION
+    // =========================================================================
+    const navConfig = {
+      resident: [
+        { id: 'res-dashboard', label: 'Resident Home', req: 'FR-01', icon: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>' },
+        { id: 'res-request', label: 'Request Document', req: 'FR-02', icon: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>' },
+        { id: 'res-track', label: 'Track My Requests', req: 'FR-03', badgeKey: 'requestsCount', icon: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>' },
+        { id: 'res-blotter', label: 'File Blotter / Concern', req: 'FR-04', icon: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>' },
+        { id: 'res-announcements', label: 'Announcements & Hotlines', req: 'FR-05', icon: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/>' }
+      ],
+      staff: [
+        { id: 'staff-dashboard', label: 'Admin Dashboard', req: 'FR-06', icon: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>' },
+        { id: 'staff-requests', label: 'Document Requests', req: 'FR-07', badgeKey: 'pendingDocs', icon: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>' },
+        { id: 'staff-residents', label: 'Resident Profiling (RBI)', req: 'FR-08', icon: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>' },
+        { id: 'staff-blotter', label: 'Blotter & Lupon Log', req: 'FR-09', badgeKey: 'activeBlotters', icon: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/>' }
+      ]
+    };
+
+    // =========================================================================
+    // 3. CORE NAVIGATION & UI RENDERING ENGINE
+    // =========================================================================
+    function switchRole(newRole, targetScreen = null) {
+      state.role = newRole;
+      if (targetScreen) {
+        state.screen = targetScreen;
+      } else {
+        state.screen = newRole === 'resident' ? 'res-dashboard' : 'staff-dashboard';
+      }
+      updateRoleButtons();
+      renderSidebar();
+      renderScreen();
+      toggleMobileMenu(false);
+    }
+
+    function navigateTo(screenId) {
+      // Auto-switch role if jumping directly from Proposal Checklist
+      if (screenId.startsWith('res-') && state.role !== 'resident') {
+        switchRole('resident', screenId);
+        return;
+      }
+      if (screenId.startsWith('staff-') && state.role !== 'staff') {
+        switchRole('staff', screenId);
+        return;
+      }
+      state.screen = screenId;
+      renderSidebar();
+      renderScreen();
+      toggleMobileMenu(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function navigateHome() {
+      navigateTo(state.role === 'resident' ? 'res-dashboard' : 'staff-dashboard');
+    }
+
+    function updateRoleButtons() {
+      const resBtn = document.getElementById('roleResidentBtn');
+      const staffBtn = document.getElementById('roleStaffBtn');
+      if (state.role === 'resident') {
+        resBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-[#800000] text-white shadow';
+        staffBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 text-slate-300 hover:text-white';
+      } else {
+        staffBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-amber-500 text-slate-950 shadow';
+        resBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 text-slate-300 hover:text-white';
+      }
+    }
+
+    function renderSidebar() {
+      const personaEl = document.getElementById('personaBanner');
+      const navEl = document.getElementById('sidebarNav');
+
+      if (state.role === 'resident') {
+        personaEl.className = 'p-4 border-b border-red-100 bg-[#fdf2f2]';
+        personaEl.innerHTML = `
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-[#800000] text-white font-bold flex items-center justify-center text-sm shadow-xs">JD</div>
+            <div class="min-w-0">
+              <p class="text-xs font-semibold uppercase tracking-wider text-[#800000]">Logged in as Resident</p>
+              <p class="text-sm font-bold text-slate-900 truncate">Juan M. Dela Cruz</p>
+              <p class="text-xs text-slate-500 truncate">RBI-QC-10421 • Purok 3</p>
+            </div>
+          </div>
+        `;
+      } else {
+        personaEl.className = 'p-4 border-b border-amber-200 bg-amber-50/80';
+        personaEl.innerHTML = `
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-amber-600 text-white font-bold flex items-center justify-center text-sm shadow-xs">BS</div>
+            <div class="min-w-0">
+              <p class="text-xs font-semibold uppercase tracking-wider text-amber-800">Barangay Staff View</p>
+              <p class="text-sm font-bold text-slate-900 truncate">Sec. Rosario Bautista</p>
+              <p class="text-xs text-slate-600 truncate">Barangay Secretary • Admin</p>
+            </div>
+          </div>
+        `;
+      }
+
+      const pendingDocs = state.requests.filter(r => r.status === 'Submitted' || r.status === 'Under Verification').length;
+      const residentReqs = state.requests.filter(r => r.residentName === 'Juan M. Dela Cruz').length;
+      const activeBlotters = state.blotters.filter(b => b.status !== 'Amicably Settled').length;
+
+      const badges = {
+        pendingDocs: pendingDocs > 0 ? `<span class="ml-auto px-2 py-0.5 text-xs font-bold rounded-full bg-amber-100 text-amber-800">${pendingDocs}</span>` : '',
+        requestsCount: `<span class="ml-auto px-2 py-0.5 text-xs font-bold rounded-full bg-red-100 text-[#800000]">${residentReqs}</span>`,
+        activeBlotters: activeBlotters > 0 ? `<span class="ml-auto px-2 py-0.5 text-xs font-bold rounded-full bg-rose-100 text-rose-800">${activeBlotters}</span>` : ''
+      };
+
+      const links = navConfig[state.role];
+      navEl.innerHTML = links.map(item => {
+        const isActive = state.screen === item.id;
+        const activeClasses = state.role === 'resident'
+          ? 'bg-[#800000] text-white shadow-xs'
+          : 'bg-slate-900 text-white shadow-xs';
+        const inactiveClasses = 'text-slate-600 hover:bg-slate-100 hover:text-slate-900';
+
+        return `
+          <button onclick="navigateTo('${item.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${isActive ? activeClasses : inactiveClasses}">
+            <svg class="w-5 h-5 shrink-0 ${isActive ? 'text-amber-400' : 'text-slate-400'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">${item.icon}</svg>
+            <span class="truncate">${item.label}</span>
+            ${item.badgeKey ? badges[item.badgeKey] : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderScreen() {
+      const container = document.getElementById('screenContainer');
+      const currentLink = navConfig[state.role].find(l => l.id === state.screen) || navConfig[state.role][0];
+
+      document.getElementById('breadcrumbRole').textContent = state.role === 'resident' ? 'Resident Portal' : 'Barangay Staff / Admin Portal';
+      document.getElementById('breadcrumbScreen').textContent = currentLink.label;
+      document.getElementById('reqBadge').textContent = `Requirement: ${currentLink.req}`;
+
+      // Re-trigger animation
+      container.classList.remove('animate-fade-in');
+      void container.offsetWidth;
+      container.classList.add('animate-fade-in');
+
+      switch (state.screen) {
+        case 'res-dashboard': container.innerHTML = renderResidentDashboard(); break;
+        case 'res-request': container.innerHTML = renderResidentRequestWizard(); break;
+        case 'res-track': container.innerHTML = renderResidentTracker(); break;
+        case 'res-blotter': container.innerHTML = renderResidentBlotter(); break;
+        case 'res-announcements': container.innerHTML = renderResidentAnnouncements(); break;
+        case 'staff-dashboard': container.innerHTML = renderStaffDashboard(); break;
+        case 'staff-requests': container.innerHTML = renderStaffRequests(); break;
+        case 'staff-residents': container.innerHTML = renderStaffResidents(); break;
+        case 'staff-blotter': container.innerHTML = renderStaffBlotter(); break;
+        default: container.innerHTML = renderResidentDashboard();
+      }
+    }
+
+    // =========================================================================
+    // 4. RESIDENT PORTAL SCREENS
+    // =========================================================================
+    function renderResidentDashboard() {
+      const myRequests = state.requests.filter(r => r.residentName === 'Juan M. Dela Cruz');
+      const readyCount = myRequests.filter(r => r.status === 'Ready for Pickup').length;
+
+      return `
+        <div class="space-y-6">
+          <!-- Hero Welcome Banner -->
+          <div class="maroon-gradient rounded-2xl p-6 sm:p-8 text-white shadow-md relative overflow-hidden">
+            <div class="relative z-10 max-w-2xl">
+              <span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-semibold mb-3">
+                Magandang Araw, Ka-Barangay! • December 8, 2026
+              </span>
+              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">Welcome back, Juan M. Dela Cruz</h1>
+              <p class="text-red-100 text-sm sm:text-base mb-5">
+                Request official barangay certificates online, track application statuses in real time, or report neighborhood concerns without waiting in long queues.
+              </p>
+              <div class="flex flex-wrap gap-3">
+                <button onclick="startNewDocRequest()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow transition flex items-center gap-2">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                  Request Barangay Document
+                </button>
+                <button onclick="navigateTo('res-track')" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 font-semibold text-sm transition">
+                  Track My Requests (${myRequests.length})
+                </button>
+              </div>
+            </div>
+            <!-- Decorative circle -->
+            <div class="hidden md:block absolute -right-12 -bottom-16 w-64 h-64 rounded-full bg-amber-400/10 border border-amber-300/20"></div>
+          </div>
+
+          <!-- Quick Action Cards -->
+          <div>
+            <h2 class="text-base font-bold text-slate-800 mb-3">Quick E-Services</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div onclick="startNewDocRequest('brgy-clearance')" class="bg-white p-5 rounded-2xl border border-slate-200 hover:border-[#800000] hover:shadow-md transition cursor-pointer group">
+                <div class="w-11 h-11 rounded-xl bg-red-100 text-[#800000] flex items-center justify-center mb-3 group-hover:bg-[#800000] group-hover:text-white transition">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                </div>
+                <h3 class="font-bold text-slate-900 text-sm">Barangay Clearance</h3>
+                <p class="text-xs text-slate-500 mt-1">For employment, IDs, & general transactions.</p>
+              </div>
+
+              <div onclick="startNewDocRequest('cert-indigency')" class="bg-white p-5 rounded-2xl border border-slate-200 hover:border-[#800000] hover:shadow-md transition cursor-pointer group">
+                <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center mb-3 group-hover:bg-emerald-700 group-hover:text-white transition">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                </div>
+                <h3 class="font-bold text-slate-900 text-sm">Certificate of Indigency</h3>
+                <p class="text-xs text-slate-500 mt-1">Free for medical, educational & social aid.</p>
+              </div>
+
+              <div onclick="navigateTo('res-track')" class="bg-white p-5 rounded-2xl border border-slate-200 hover:border-[#800000] hover:shadow-md transition cursor-pointer group">
+                <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center mb-3 group-hover:bg-amber-600 group-hover:text-white transition">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                </div>
+                <h3 class="font-bold text-slate-900 text-sm">Track Applications</h3>
+                <p class="text-xs text-slate-500 mt-1">${readyCount} document(s) currently ready for pickup.</p>
+              </div>
+
+              <div onclick="navigateTo('res-blotter')" class="bg-white p-5 rounded-2xl border border-slate-200 hover:border-rose-600 hover:shadow-md transition cursor-pointer group">
+                <div class="w-11 h-11 rounded-xl bg-rose-100 text-rose-800 flex items-center justify-center mb-3 group-hover:bg-rose-700 group-hover:text-white transition">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                </div>
+                <h3 class="font-bold text-slate-900 text-sm">Online Blotter / Report</h3>
+                <p class="text-xs text-slate-500 mt-1">Submit incident reports or Lupon mediation.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Two-Column Section: Recent Requests + Announcements & Emergency Hotlines -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Recent Requests Summary -->
+            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="font-bold text-slate-900">My Recent Document Requests</h2>
+                <button onclick="navigateTo('res-track')" class="text-xs font-semibold text-[#800000] hover:underline">View All &rarr;</button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                      <th class="py-2.5 pr-3">Reference No.</th>
+                      <th class="py-2.5 px-3">Document Type</th>
+                      <th class="py-2.5 px-3">Date Filed</th>
+                      <th class="py-2.5 pl-3 text-right">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 text-sm">
+                    ${myRequests.map(req => `
+                      <tr class="hover:bg-slate-50">
+                        <td class="py-3 pr-3 font-mono font-semibold text-[#800000] text-xs">${req.refNo}</td>
+                        <td class="py-3 px-3 font-medium text-slate-800">${req.docType}</td>
+                        <td class="py-3 px-3 text-slate-500 text-xs">${req.dateFiled}</td>
+                        <td class="py-3 pl-3 text-right">${getStatusBadge(req.status)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Emergency Hotlines Card -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
+              <div>
+                <div class="flex items-center gap-2 mb-3">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span>
+                  <h2 class="font-bold text-slate-900">24/7 Barangay & QC Hotlines</h2>
+                </div>
+                <div class="space-y-2.5 text-sm">
+                  <div class="p-3 rounded-xl bg-rose-50 border border-rose-100 flex justify-between items-center">
+                    <div>
+                      <p class="font-bold text-rose-950 text-xs">Barangay Dinurobo Desk / Tanod</p>
+                      <p class="text-[11px] text-rose-700">Emergency Response & Patrol</p>
+                    </div>
+                    <span class="font-mono font-extrabold text-rose-900 text-xs">(02) 8555-0199</span>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
+                    <div>
+                      <p class="font-bold text-slate-800 text-xs">Quezon City Helpline</p>
+                      <p class="text-[11px] text-slate-500">City-wide Emergency & Rescue</p>
+                    </div>
+                    <span class="font-mono font-extrabold text-[#800000] text-sm">122</span>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
+                    <div>
+                      <p class="font-bold text-slate-800 text-xs">Quezon City Helpline</p>
+                      <p class="text-[11px] text-slate-500">City-wide Emergency & Rescue</p>
+                    </div>
+                    <span class="font-mono font-extrabold text-blue-900 text-sm">122</span>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex justify-between items-center">
+                    <div>
+                      <p class="font-bold text-slate-800 text-xs">Barangay Health Center</p>
+                      <p class="text-[11px] text-slate-500">Mon–Sat • 8:00 AM – 5:00 PM</p>
+                    </div>
+                    <span class="font-mono font-bold text-slate-700 text-xs">0917-555-0111</span>
+                  </div>
+                </div>
+              </div>
+              <button onclick="navigateTo('res-announcements')" class="mt-4 w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs transition">
+                View Community Advisories &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function startNewDocRequest(docId = 'brgy-clearance') {
+      state.docWizard.step = 1;
+      state.docWizard.selectedDocId = docId;
+      navigateTo('res-request');
+    }
+
+    function renderResidentRequestWizard() {
+      const w = state.docWizard;
+      const selectedDoc = state.documentTypes.find(d => d.id === w.selectedDocId) || state.documentTypes[0];
+
+      // Step Indicator Header
+      const steps = [
+        { num: 1, label: 'Select Document' },
+        { num: 2, label: 'Applicant Details' },
+        { num: 3, label: 'Confirmation & Slip' }
+      ];
+
+      const stepperHtml = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 mb-6 shadow-xs">
+          <div class="flex items-center justify-between max-w-2xl mx-auto">
+            ${steps.map((s, idx) => {
+              const active = w.step === s.num;
+              const done = w.step > s.num;
+              return `
+                <div class="flex items-center ${idx < steps.length - 1 ? 'flex-1' : ''}">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs ${
+                      done ? 'bg-emerald-600 text-white' : active ? 'bg-[#800000] text-white ring-4 ring-red-100' : 'bg-slate-200 text-slate-600'
+                    }">
+                      ${done ? '✓' : s.num}
+                    </div>
+                    <span class="text-xs sm:text-sm font-semibold ${active || done ? 'text-slate-900' : 'text-slate-400'}">${s.label}</span>
+                  </div>
+                  ${idx < steps.length - 1 ? `<div class="flex-1 h-0.5 mx-3 ${done ? 'bg-emerald-500' : 'bg-slate-200'}"></div>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      // STEP 1: SELECT DOCUMENT TYPE
+      if (w.step === 1) {
+        return `
+          ${stepperHtml}
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+            <div class="mb-5">
+              <h1 class="text-xl font-extrabold text-slate-900">Step 1: Choose Barangay Document / Certificate</h1>
+              <p class="text-sm text-slate-500">Select the certificate you need to view fees, processing time, and documentary requirements.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+              ${state.documentTypes.map(doc => {
+                const isSelected = doc.id === w.selectedDocId;
+                return `
+                  <div onclick="selectWizardDoc('${doc.id}')" class="p-5 rounded-2xl border-2 transition cursor-pointer ${
+                    isSelected ? 'border-[#800000] bg-[#fdf2f2] shadow-xs' : 'border-slate-200 hover:border-red-300 bg-white'
+                  }">
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                      <h3 class="font-bold text-slate-900 text-base">${doc.title}</h3>
+                      <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${doc.fee.includes('FREE') ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">${doc.fee}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mb-3">${doc.desc}</p>
+                    <div class="text-xs text-slate-500 space-y-1 border-t border-slate-200/80 pt-2.5">
+                      <p><strong class="text-slate-700">Est. Processing:</strong> ${doc.processingTime}</p>
+                      <p><strong class="text-slate-700">Requirements:</strong> ${doc.requirements.join(', ')}</p>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="flex justify-end">
+              <button onclick="setWizardStep(2)" class="px-6 py-3 rounded-xl bg-[#800000] hover:bg-[#6b0f1a] text-white font-bold text-sm shadow transition">
+                Continue to Application Form &rarr;
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // STEP 2: APPLICATION FORM
+      if (w.step === 2) {
+        return `
+          ${stepperHtml}
+          <form onsubmit="submitDocRequest(event)" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+              <div>
+                <h1 class="text-xl font-extrabold text-slate-900">Step 2: Complete Request Details</h1>
+                <p class="text-sm text-slate-500">Pre-filled using your verified Registry of Barangay Inhabitants (RBI) profile.</p>
+              </div>
+              <div class="px-3.5 py-2 rounded-xl bg-[#fdf2f2] border border-red-200 text-right">
+                <p class="text-[11px] font-semibold uppercase text-[#800000]">Selected Document</p>
+                <p class="text-sm font-bold text-[#4a0710]">${selectedDoc.title} (${selectedDoc.fee})</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">Applicant Full Name *</label>
+                <input type="text" id="reqFullName" value="${w.applicantName}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#800000] focus:border-[#800000] outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">Purok / Zone *</label>
+                <select id="reqPurok" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#800000] outline-none bg-white">
+                  <option ${w.purok.includes('Purok 1') ? 'selected' : ''}>Purok 1 - Sampaguita</option>
+                  <option ${w.purok.includes('Purok 2') ? 'selected' : ''}>Purok 2 - Mabini</option>
+                  <option ${w.purok.includes('Purok 3') ? 'selected' : ''}>Purok 3 - Maharlika Street</option>
+                  <option ${w.purok.includes('Purok 4') ? 'selected' : ''}>Purok 4 - Rizal</option>
+                  <option ${w.purok.includes('Purok 5') ? 'selected' : ''}>Purok 5 - Kalayaan</option>
+                </select>
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">Complete Fictional Address *</label>
+                <input type="text" id="reqAddress" value="${w.address}" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#800000] outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">Purpose of Request *</label>
+                <input type="text" id="reqPurpose" value="${w.purpose}" required placeholder="e.g., Employment, Scholarship, Medical Aid" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#800000] outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">Claiming / Release Option *</label>
+                <select id="reqPickup" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#800000] outline-none bg-white">
+                  <option>Barangay Hall Counter Pickup</option>
+                  <option>Authorized Representative Pickup</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Simulated ID Upload Box -->
+            <div class="p-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-red-100 text-[#800000] flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                </div>
+                <div>
+                  <p class="text-xs font-bold text-slate-800">Attached Valid ID (Simulated Upload)</p>
+                  <p id="uploadedFileLabel" class="text-xs text-emerald-700 font-mono font-medium">✓ ${w.idFileName}</p>
+                </div>
+              </div>
+              <button type="button" onclick="simulateFileUpload()" class="px-3.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700">
+                Change Sample File
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+              <button type="button" onclick="setWizardStep(1)" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-sm">
+                &larr; Back
+              </button>
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#800000] hover:bg-[#6b0f1a] text-white font-bold text-sm shadow transition">
+                Submit Document Request ✓
+              </button>
+            </div>
+          </form>
+        `;
+      }
+
+      // STEP 3: CONFIRMATION RECEIPT SLIP
+      const created = state.requests.find(r => r.refNo === w.lastCreatedRef) || state.requests[0];
+      return `
+        ${stepperHtml}
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs max-w-2xl mx-auto text-center">
+          <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-4">
+            <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold uppercase">Application Submitted Successfully</span>
+          <h1 class="text-2xl font-extrabold text-slate-900 mt-3">Request Reference Slip</h1>
+          <p class="text-sm text-slate-500 mt-1">Present this reference number or QR stub at Window 2 of Barangay Dinurobo Hall once status turns <strong>Ready for Pickup</strong>.</p>
+
+          <!-- Ticket / Reference Box -->
+          <div class="my-6 p-5 rounded-2xl bg-slate-50 border border-slate-200 text-left flex flex-col sm:flex-row items-center justify-between gap-5">
+            <div class="space-y-2 text-sm flex-1">
+              <div>
+                <span class="text-[11px] font-bold uppercase text-slate-400 block">Reference Number</span>
+                <span class="text-xl font-mono font-extrabold text-[#800000]">${created.refNo}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-3 pt-1">
+                <div>
+                  <span class="text-[11px] text-slate-400 block">Document Type</span>
+                  <span class="font-bold text-slate-800 text-xs">${created.docType}</span>
+                </div>
+                <div>
+                  <span class="text-[11px] text-slate-400 block">Assessment Fee</span>
+                  <span class="font-bold text-slate-800 text-xs">${created.fee}</span>
+                </div>
+                <div>
+                  <span class="text-[11px] text-slate-400 block">Applicant</span>
+                  <span class="font-medium text-slate-700 text-xs">${created.residentName}</span>
+                </div>
+                <div>
+                  <span class="text-[11px] text-slate-400 block">Current Status</span>
+                  <span>${getStatusBadge(created.status)}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Simulated SVG QR Code -->
+            <div class="p-3 bg-white rounded-xl border border-slate-200 flex flex-col items-center shrink-0">
+              <svg class="w-24 h-24 text-slate-900" viewBox="0 0 100 100" fill="currentColor">
+                <rect x="10" y="10" width="25" height="25" fill="none" stroke="currentColor" stroke-width="5"/>
+                <rect x="17" y="17" width="11" height="11"/>
+                <rect x="65" y="10" width="25" height="25" fill="none" stroke="currentColor" stroke-width="5"/>
+                <rect x="72" y="17" width="11" height="11"/>
+                <rect x="10" y="65" width="25" height="25" fill="none" stroke="currentColor" stroke-width="5"/>
+                <rect x="17" y="72" width="11" height="11"/>
+                <rect x="45" y="15" width="10" height="10"/><rect x="45" y="35" width="10" height="20"/>
+                <rect x="15" y="45" width="20" height="10"/><rect x="65" y="45" width="25" height="10"/>
+                <rect x="45" y="65" width="15" height="15"/><rect x="70" y="70" width="20" height="20"/>
+              </svg>
+              <span class="text-[10px] font-mono text-slate-400 mt-1">SCAN AT COUNTER</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap justify-center gap-3">
+            <button onclick="navigateTo('res-track')" class="px-5 py-2.5 rounded-xl bg-[#800000] hover:bg-[#6b0f1a] text-white font-bold text-sm shadow transition">
+              Track Request Status &rarr;
+            </button>
+            <button onclick="switchRole('staff', 'staff-requests')" class="px-5 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-bold text-sm transition">
+              Demo Tip: Switch to Staff View to Approve &rarr;
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectWizardDoc(docId) {
+      state.docWizard.selectedDocId = docId;
+      renderScreen();
+    }
+
+    function setWizardStep(step) {
+      state.docWizard.step = step;
+      renderScreen();
+    }
+
+    function simulateFileUpload() {
+      const samples = ['QC_Citizen_ID_DelaCruz_Sample.jpg', 'Voter_Cert_Dinurobo_Sample.pdf', 'Postal_ID_Sample.png'];
+      const next = samples[(samples.indexOf(state.docWizard.idFileName) + 1) % samples.length];
+      state.docWizard.idFileName = next;
+      document.getElementById('uploadedFileLabel').textContent = `✓ ${next}`;
+      showToast('Sample ID attachment updated.', 'info');
+    }
+
+    function submitDocRequest(e) {
+      e.preventDefault();
+      const selectedDoc = state.documentTypes.find(d => d.id === state.docWizard.selectedDocId) || state.documentTypes[0];
+      const randomNum = Math.floor(842 + state.requests.length);
+      const newRef = `BRGY-2026-0${randomNum}`;
+
+      const fullName = document.getElementById('reqFullName').value;
+      const purok = document.getElementById('reqPurok').value.split(' - ')[0];
+      const purpose = document.getElementById('reqPurpose').value;
+      const pickupMethod = document.getElementById('reqPickup').value;
+
+      state.requests.unshift({
+        refNo: newRef,
+        residentName: fullName,
+        purok: purok,
+        docType: selectedDoc.title,
+        purpose: purpose,
+        dateFiled: 'Dec 08, 2026',
+        fee: selectedDoc.fee,
+        pickupMethod: pickupMethod,
+        status: 'Submitted',
+        remarks: 'Newly submitted online. Pending barangay clerk verification.'
+      });
+
+      state.docWizard.lastCreatedRef = newRef;
+      state.docWizard.step = 3;
+      renderSidebar();
+      renderScreen();
+      showToast(`Request ${newRef} submitted successfully!`, 'success');
+    }
+
+    function renderResidentTracker() {
+      const stages = ['Submitted', 'Under Verification', 'Ready for Pickup', 'Released'];
+      const myRequests = state.requests.filter(r => r.residentName === 'Juan M. Dela Cruz');
+
+      return `
+        <div class="space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+              <div>
+                <h1 class="text-xl font-extrabold text-slate-900">Track Document Requests</h1>
+                <p class="text-sm text-slate-500">Monitor real-time verification and release progress of your barangay applications.</p>
+              </div>
+              <button onclick="startNewDocRequest()" class="px-4 py-2 rounded-xl bg-[#800000] hover:bg-[#6b0f1a] text-white font-bold text-xs sm:text-sm">
+                + New Request
+              </button>
+            </div>
+
+            <!-- Reference Lookup Bar -->
+            <div class="flex flex-col sm:flex-row gap-2 max-w-lg mb-6">
+              <input type="text" id="trackSearchInput" placeholder="Enter Reference No. (e.g., BRGY-2026-0839)" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:ring-2 focus:ring-[#800000] outline-none" />
+              <button onclick="filterResidentTracker()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm">
+                Search
+              </button>
+            </div>
+
+            <!-- Request Cards with Visual Progress Stepper -->
+            <div id="trackerList" class="space-y-4">
+              ${myRequests.map(req => {
+                const currentIdx = stages.indexOf(req.status);
+                return `
+                  <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50/60 hover:bg-white transition">
+                    <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+                      <div>
+                        <div class="flex items-center gap-2.5">
+                          <span class="font-mono font-extrabold text-[#800000] text-sm">${req.refNo}</span>
+                          ${getStatusBadge(req.status)}
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-base mt-1">${req.docType}</h3>
+                        <p class="text-xs text-slate-500">Purpose: ${req.purpose} • Filed: ${req.dateFiled} • Fee: ${req.fee}</p>
+                      </div>
+                      <div class="text-right">
+                        <span class="text-[11px] font-semibold text-slate-500 block">Claiming Method</span>
+                        <span class="text-xs font-bold text-slate-800">${req.pickupMethod}</span>
+                      </div>
+                    </div>
+
+                    <!-- 4-Stage Progress Bar -->
+                    <div class="grid grid-cols-4 gap-2 my-4">
+                      ${stages.map((st, i) => {
+                        const completed = i <= currentIdx;
+                        return `
+                          <div>
+                            <div class="h-2 rounded-full mb-1.5 ${completed ? (req.status === 'Ready for Pickup' && i === currentIdx ? 'bg-amber-500' : 'bg-[#800000]') : 'bg-slate-200'}"></div>
+                            <p class="text-[11px] font-semibold ${completed ? 'text-slate-900' : 'text-slate-400'}">${st}</p>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+
+                    <div class="text-xs bg-white px-3.5 py-2.5 rounded-xl border border-slate-200 text-slate-600 flex items-center justify-between">
+                      <span><strong class="text-slate-800">Staff Remarks:</strong> ${req.remarks}</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function filterResidentTracker() {
+      const q = document.getElementById('trackSearchInput').value.trim().toUpperCase();
+      if (!q) {
+        renderScreen();
+        return;
+      }
+      const match = state.requests.filter(r => r.refNo.includes(q));
+      const listEl = document.getElementById('trackerList');
+      if (match.length === 0) {
+        listEl.innerHTML = `<div class="p-8 text-center text-slate-500 text-sm bg-slate-50 rounded-xl border border-slate-200">No request found matching <strong>${q}</strong>.</div>`;
+      } else {
+        showToast(`Found ${match.length} matching request(s).`, 'info');
+      }
+    }
+
+    function renderResidentBlotter() {
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Submit Blotter Form -->
+          <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+            <h1 class="text-xl font-extrabold text-slate-900">Online Blotter & Community Concern Filing</h1>
+            <p class="text-sm text-slate-500 mb-5">Submit a formal incident report or request Katarungang Pambarangay (Lupon) mediation.</p>
+
+            <form onsubmit="submitResidentBlotter(event)" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">Complainant Name</label>
+                  <input type="text" value="Juan M. Dela Cruz" readonly class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">Incident Category *</label>
+                  <select id="blotterCategory" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-[#800000] outline-none">
+                    <option>Noise Disturbance / Curfew Violation</option>
+                    <option>Illegal Parking / Road Obstruction</option>
+                    <option>Neighbor / Boundary Dispute</option>
+                    <option>Garbage Dumping / Sanitation Concern</option>
+                    <option>Lost Item / Minor Incident Record</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">Person / Party Involved (Optional)</label>
+                  <input type="text" id="blotterRespondent" placeholder="Fictional Name or 'Unknown'" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#800000] outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">Incident Location / Purok *</label>
+                  <input type="text" id="blotterLocation" required placeholder="e.g., Maharlika St., Purok 3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#800000] outline-none" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">Brief Narrative of Incident *</label>
+                <textarea id="blotterNarrative" rows="4" required placeholder="Describe what happened, date/time, and specific details..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#800000] outline-none"></textarea>
+              </div>
+
+              <div class="flex justify-end">
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#800000] hover:bg-[#6b0f1a] text-white font-bold text-sm shadow transition">
+                  Submit Incident Report
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- My Filed Blotter Cases -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+            <h2 class="font-bold text-slate-900">My Filed Blotter Records</h2>
+            ${state.blotters.filter(b => b.complainant === 'Juan M. Dela Cruz').map(b => `
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono font-bold text-xs text-[#800000]">${b.caseNo}</span>
+                  ${getBlotterBadge(b.status)}
+                </div>
+                <p class="font-bold text-slate-900 text-sm">${b.category}</p>
+                <p class="text-xs text-slate-600">${b.narrative}</p>
+                <p class="text-[11px] text-slate-500 pt-1 border-t border-slate-200">Schedule: <strong>${b.hearingDate}</strong></p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function submitResidentBlotter(e) {
+      e.preventDefault();
+      const newCaseNo = `KP-2026-0${116 + state.blotters.length}`;
+      state.blotters.unshift({
+        caseNo: newCaseNo,
+        dateFiled: 'Dec 08, 2026',
+        complainant: 'Juan M. Dela Cruz',
+        respondent: document.getElementById('blotterRespondent').value || 'Unspecified Party',
+        category: document.getElementById('blotterCategory').value,
+        location: document.getElementById('blotterLocation').value,
+        narrative: document.getElementById('blotterNarrative').value,
+        status: 'Pending Hearing',
+        hearingDate: 'For Lupon Tagapamayapa Review'
+      });
+      renderSidebar();
+      renderScreen();
+      showToast(`Blotter report ${newCaseNo} logged successfully.`, 'success');
+    }
+
+    function renderResidentAnnouncements() {
+      return `
+        <div class="space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+            <h1 class="text-xl font-extrabold text-slate-900">Barangay Advisories, Programs & Ordinances</h1>
+            <p class="text-sm text-slate-500 mb-6">Official public announcements from the Sangguniang Barangay of Dinurobo, Quezon City.</p>
+
+            <div class="space-y-4">
+              ${state.announcements.map(a => `
+                <article class="p-5 rounded-2xl border border-slate-200 hover:border-red-300 transition bg-slate-50/40">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${a.badgeColor}">${a.tag}</span>
+                    <span class="text-xs font-medium text-slate-500">${a.date}</span>
+                  </div>
+                  <h2 class="text-lg font-bold text-slate-900">${a.title}</h2>
+                  <p class="text-xs font-semibold text-[#800000] mt-0.5 mb-2">📍 Location: ${a.location}</p>
+                  <p class="text-sm text-slate-600 leading-relaxed">${a.summary}</p>
+                </article>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. BARANGAY STAFF / ADMIN PORTAL SCREENS
+    // =========================================================================
+    function renderStaffDashboard() {
+      const pendingCount = state.requests.filter(r => r.status === 'Submitted' || r.status === 'Under Verification').length;
+      const activeBlotterCount = state.blotters.filter(b => b.status !== 'Amicably Settled').length;
+
+      return `
+        <div class="space-y-6">
+          <!-- KPI Metric Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+              <p class="text-xs font-bold uppercase text-slate-400">Registered Inhabitants (RBI)</p>
+              <div class="flex items-baseline justify-between mt-2">
+                <span class="text-3xl font-extrabold text-slate-900">14,280</span>
+                <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">+124 this mo.</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-2">Across 6 Puroks • 3,410 Households</p>
+            </div>
+
+            <div onclick="navigateTo('staff-requests')" class="bg-white p-5 rounded-2xl border border-amber-300 shadow-xs cursor-pointer hover:shadow-md transition">
+              <p class="text-xs font-bold uppercase text-amber-700">Pending Doc Requests</p>
+              <div class="flex items-baseline justify-between mt-2">
+                <span class="text-3xl font-extrabold text-amber-600">${pendingCount}</span>
+                <span class="text-xs font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">Action Needed</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-2">Click to review & approve requests &rarr;</p>
+            </div>
+
+            <div onclick="navigateTo('staff-blotter')" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs cursor-pointer hover:shadow-md transition">
+              <p class="text-xs font-bold uppercase text-slate-400">Active Lupon / Blotter</p>
+              <div class="flex items-baseline justify-between mt-2">
+                <span class="text-3xl font-extrabold text-rose-700">${activeBlotterCount}</span>
+                <span class="text-xs font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full">Ongoing</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-2">Mediation & summons scheduled</p>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+              <p class="text-xs font-bold uppercase text-slate-400">Certificates Issued (Dec)</p>
+              <div class="flex items-baseline justify-between mt-2">
+                <span class="text-3xl font-extrabold text-[#800000]">318</span>
+                <span class="text-xs font-bold text-[#800000] bg-[#fdf2f2] px-2 py-0.5 rounded-full">98% On-Time</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-2">Clearances, Indigency & Business</p>
+            </div>
+          </div>
+
+          <!-- Population by Purok Visual Bar Chart + Incoming Requests Queue -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Incoming Requests Queue -->
+            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="font-bold text-slate-900">Recent Document Requests Queue</h2>
+                <button onclick="navigateTo('staff-requests')" class="text-xs font-bold text-[#800000] hover:underline">Manage All &rarr;</button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                      <th class="py-2.5 pr-3">Ref No.</th>
+                      <th class="py-2.5 px-3">Resident</th>
+                      <th class="py-2.5 px-3">Document</th>
+                      <th class="py-2.5 px-3">Status</th>
+                      <th class="py-2.5 pl-3 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 text-sm">
+                    ${state.requests.slice(0, 5).map(req => `
+                      <tr class="hover:bg-slate-50">
+                        <td class="py-3 pr-3 font-mono font-bold text-xs text-[#800000]">${req.refNo}</td>
+                        <td class="py-3 px-3 font-medium text-slate-800">${req.residentName}</td>
+                        <td class="py-3 px-3 text-xs text-slate-600">${req.docType}</td>
+                        <td class="py-3 px-3">${getStatusBadge(req.status)}</td>
+                        <td class="py-3 pl-3 text-right">
+                          <button onclick="openReviewRequestModal('${req.refNo}')" class="px-3 py-1 rounded-lg bg-[#800000] hover:bg-[#6b0f1a] text-white text-xs font-semibold">
+                            Review
+                          </button>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Pure CSS/HTML Demographic Breakdown -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+              <h2 class="font-bold text-slate-900 mb-1">Sectoral Registry Summary</h2>
+              <p class="text-xs text-slate-500 mb-4">RBI Demographics (Brgy. Dinurobo)</p>
+              <div class="space-y-3.5 text-xs">
+                <div>
+                  <div class="flex justify-between font-semibold mb-1"><span>Registered Voters</span><span>9,840 (69%)</span></div>
+                  <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-[#800000] rounded-full" style="width: 69%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between font-semibold mb-1"><span>Senior Citizens</span><span>1,920 (13.4%)</span></div>
+                  <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-amber-500 rounded-full" style="width: 38%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between font-semibold mb-1"><span>4Ps Household Beneficiaries</span><span>845 (5.9%)</span></div>
+                  <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-emerald-600 rounded-full" style="width: 24%"></div></div>
+                </div>
+                <div>
+                  <div class="flex justify-between font-semibold mb-1"><span>Persons with Disability (PWD)</span><span>412 (2.8%)</span></div>
+                  <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-rose-700 rounded-full" style="width: 16%"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStaffRequests() {
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-extrabold text-slate-900">Document Request Processing & Issuance</h1>
+              <p class="text-sm text-slate-500">Verify RBI residency records, approve clearances, and mark documents ready for counter release.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="staffDocStatusFilter" onchange="filterStaffRequests()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium bg-white">
+                <option value="ALL">All Statuses (${state.requests.length})</option>
+                <option value="Submitted">Submitted</option>
+                <option value="Under Verification">Under Verification</option>
+                <option value="Ready for Pickup">Ready for Pickup</option>
+                <option value="Released">Released</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase text-slate-500">
+                  <th class="py-3 px-3 rounded-tl-xl">Reference No.</th>
+                  <th class="py-3 px-3">Applicant Name</th>
+                  <th class="py-3 px-3">Purok</th>
+                  <th class="py-3 px-3">Document & Purpose</th>
+                  <th class="py-3 px-3">Fee</th>
+                  <th class="py-3 px-3">Status</th>
+                  <th class="py-3 px-3 text-right rounded-tr-xl">Action</th>
+                </tr>
+              </thead>
+              <tbody id="staffRequestsTbody" class="divide-y divide-slate-100 text-sm">
+                ${state.requests.map(req => renderStaffRequestRow(req)).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStaffRequestRow(req) {
+      return `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="py-3.5 px-3 font-mono font-bold text-xs text-[#800000]">${req.refNo}</td>
+          <td class="py-3.5 px-3 font-semibold text-slate-900">${req.residentName}</td>
+          <td class="py-3.5 px-3 text-xs text-slate-600">${req.purok}</td>
+          <td class="py-3.5 px-3">
+            <p class="font-bold text-slate-800 text-xs">${req.docType}</p>
+            <p class="text-[11px] text-slate-500">${req.purpose}</p>
+          </td>
+          <td class="py-3.5 px-3 text-xs font-semibold text-slate-700">${req.fee}</td>
+          <td class="py-3.5 px-3">${getStatusBadge(req.status)}</td>
+          <td class="py-3.5 px-3 text-right">
+            <button onclick="openReviewRequestModal('${req.refNo}')" class="px-3.5 py-1.5 rounded-xl bg-[#800000] hover:bg-[#6b0f1a] text-white text-xs font-bold shadow-xs transition">
+              Process / Update
+            </button>
+          </td>
+        </tr>
+      `;
+    }
+
+    function filterStaffRequests() {
+      const val = document.getElementById('staffDocStatusFilter').value;
+      const filtered = val === 'ALL' ? state.requests : state.requests.filter(r => r.status === val);
+      document.getElementById('staffRequestsTbody').innerHTML = filtered.map(r => renderStaffRequestRow(r)).join('');
+    }
+
+    function openReviewRequestModal(refNo) {
+      const req = state.requests.find(r => r.refNo === refNo);
+      if (!req) return;
+
+      openModal(`
+        <div class="p-6 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+          <div>
+            <span class="text-xs font-mono font-bold text-[#800000]">${req.refNo}</span>
+            <h3 class="text-lg font-extrabold text-slate-900">Verify & Update Document Request</h3>
+          </div>
+          <button onclick="closeModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200">✕</button>
+        </div>
+        <div class="p-6 space-y-4 text-sm">
+          <div class="grid grid-cols-2 gap-4 p-4 rounded-xl bg-[#fdf2f2] border border-red-100">
+            <div><span class="text-xs text-slate-500 block">Applicant Name</span><strong>${req.residentName}</strong></div>
+            <div><span class="text-xs text-slate-500 block">RBI Verification</span><span class="text-emerald-700 font-bold text-xs">✓ Active Resident (${req.purok})</span></div>
+            <div><span class="text-xs text-slate-500 block">Document Requested</span><strong>${req.docType}</strong></div>
+            <div><span class="text-xs text-slate-500 block">Purpose</span><strong>${req.purpose}</strong></div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">Update Application Status</label>
+            <select id="modalNewStatus" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-semibold bg-white">
+              <option ${req.status === 'Submitted' ? 'selected' : ''}>Submitted</option>
+              <option ${req.status === 'Under Verification' ? 'selected' : ''}>Under Verification</option>
+              <option ${req.status === 'Ready for Pickup' ? 'selected' : ''}>Ready for Pickup</option>
+              <option ${req.status === 'Released' ? 'selected' : ''}>Released</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">Official Remarks / Counter Note</label>
+            <input type="text" id="modalRemarks" value="${req.remarks}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+
+          <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold text-xs">Cancel</button>
+            <button onclick="saveRequestStatus('${req.refNo}')" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow">
+              Save & Notify Resident
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveRequestStatus(refNo) {
+      const req = state.requests.find(r => r.refNo === refNo);
+      if (req) {
+        req.status = document.getElementById('modalNewStatus').value;
+        req.remarks = document.getElementById('modalRemarks').value;
+      }
+      closeModal();
+      renderSidebar();
+      renderScreen();
+      showToast(`Updated ${refNo} to "${req.status}". Visible in Resident Portal!`, 'success');
+    }
+
+    function renderStaffResidents() {
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-extrabold text-slate-900">Registry of Barangay Inhabitants (RBI)</h1>
+              <p class="text-sm text-slate-500">Fictional masterlist of household members, voter eligibility, and sectoral classifications.</p>
+            </div>
+            <button onclick="openAddResidentModal()" class="px-4 py-2.5 rounded-xl bg-[#800000] hover:bg-[#6b0f1a] text-white font-bold text-xs sm:text-sm shadow-xs">
+              + Register New Resident
+            </button>
+          </div>
+
+          <!-- Search & Sector Filter -->
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input type="text" id="rbiSearchInput" onkeyup="filterResidentsTable()" placeholder="Search fictional name, RBI ID, or street..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-[#800000]" />
+            <select id="rbiPurokFilter" onchange="filterResidentsTable()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+              <option value="ALL">All Puroks</option>
+              <option value="Purok 1">Purok 1</option>
+              <option value="Purok 2">Purok 2</option>
+              <option value="Purok 3">Purok 3</option>
+              <option value="Purok 4">Purok 4</option>
+              <option value="Purok 5">Purok 5</option>
+            </select>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase text-slate-500">
+                  <th class="py-3 px-3">RBI ID</th>
+                  <th class="py-3 px-3">Resident Name</th>
+                  <th class="py-3 px-3">Age / Sex</th>
+                  <th class="py-3 px-3">Purok & Address</th>
+                  <th class="py-3 px-3">Sector Tags</th>
+                  <th class="py-3 px-3 text-right">Profile</th>
+                </tr>
+              </thead>
+              <tbody id="rbiTableBody" class="divide-y divide-slate-100 text-sm">
+                ${state.residents.map(res => renderResidentRow(res)).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderResidentRow(res) {
+      return `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3.5 px-3 font-mono font-bold text-xs text-slate-600">${res.rbiId}</td>
+          <td class="py-3.5 px-3 font-bold text-slate-900">${res.name}</td>
+          <td class="py-3.5 px-3 text-xs text-slate-600">${res.age} yrs • ${res.sex}</td>
+          <td class="py-3.5 px-3 text-xs text-slate-600"><strong>${res.purok}</strong> — ${res.address}</td>
+          <td class="py-3.5 px-3">
+            <div class="flex flex-wrap gap-1">
+              ${res.sectors.map(s => `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-[#fdf2f2] text-[#800000] border border-red-200">${s}</span>`).join('')}
+            </div>
+          </td>
+          <td class="py-3.5 px-3 text-right">
+            <button onclick="viewResidentProfile('${res.rbiId}')" class="px-3 py-1 rounded-lg border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700">
+              View
+            </button>
+          </td>
+        </tr>
+      `;
+    }
+
+    function filterResidentsTable() {
+      const q = document.getElementById('rbiSearchInput').value.toLowerCase();
+      const purok = document.getElementById('rbiPurokFilter').value;
+      const filtered = state.residents.filter(r => {
+        const matchText = r.name.toLowerCase().includes(q) || r.rbiId.toLowerCase().includes(q) || r.address.toLowerCase().includes(q);
+        const matchPurok = purok === 'ALL' || r.purok === purok;
+        return matchText && matchPurok;
+      });
+      document.getElementById('rbiTableBody').innerHTML = filtered.map(r => renderResidentRow(r)).join('');
+    }
+
+    function viewResidentProfile(rbiId) {
+      const r = state.residents.find(item => item.rbiId === rbiId);
+      if (!r) return;
+      openModal(`
+        <div class="p-6 border-b border-slate-200 flex items-center justify-between bg-[#4a0710] text-white">
+          <div>
+            <span class="text-xs font-mono text-amber-300">${r.rbiId} • VERIFIED INHABITANT</span>
+            <h3 class="text-xl font-extrabold">${r.name}</h3>
+          </div>
+          <button onclick="closeModal()" class="p-2 rounded-lg text-red-200 hover:text-white">✕</button>
+        </div>
+        <div class="p-6 grid grid-cols-2 gap-4 text-sm">
+          <div><span class="text-xs text-slate-400 block">Age & Sex</span><strong>${r.age} years old • ${r.sex}</strong></div>
+          <div><span class="text-xs text-slate-400 block">Civil Status</span><strong>${r.civilStatus}</strong></div>
+          <div><span class="text-xs text-slate-400 block">Purok / Zone</span><strong>${r.purok}</strong></div>
+          <div><span class="text-xs text-slate-400 block">Occupation</span><strong>${r.occupation}</strong></div>
+          <div class="col-span-2"><span class="text-xs text-slate-400 block">Fictional Residential Address</span><strong>${r.address}, Brgy. Dinurobo, Quezon City</strong></div>
+          <div class="col-span-2">
+            <span class="text-xs text-slate-400 block mb-1">Sectoral Classifications</span>
+            <div class="flex flex-wrap gap-1.5">
+              ${r.sectors.map(s => `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-900">${s}</span>`).join('')}
+            </div>
+          </div>
+        </div>
+        <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-end">
+          <button onclick="closeModal()" class="px-5 py-2 rounded-xl bg-slate-900 text-white font-bold text-xs">Close Profile</button>
+        </div>
+      `);
+    }
+
+    function openAddResidentModal() {
+      openModal(`
+        <div class="p-6 border-b border-slate-200 flex items-center justify-between">
+          <h3 class="text-lg font-extrabold text-slate-900">Register New Resident (RBI Form)</h3>
+          <button onclick="closeModal()" class="p-2 text-slate-400 hover:text-slate-700">✕</button>
+        </div>
+        <form onsubmit="saveNewResident(event)" class="p-6 space-y-4 text-sm">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Fictional Full Name *</label>
+              <input type="text" id="newResName" required placeholder="e.g., Andres Bonifacio Jr." class="w-full px-3.5 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Age *</label>
+              <input type="number" id="newResAge" required value="32" min="1" max="115" class="w-full px-3.5 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Sex</label>
+              <select id="newResSex" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white">
+                <option>Male</option>
+                <option>Female</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Purok / Zone</label>
+              <select id="newResPurok" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white">
+                <option>Purok 1</option><option>Purok 2</option><option>Purok 3</option><option>Purok 4</option><option>Purok 5</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Fictional Street Address *</label>
+              <input type="text" id="newResAddress" required placeholder="e.g., Lot 5 Aguinaldo St." class="w-full px-3.5 py-2 rounded-xl border border-slate-300" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold">Cancel</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-[#800000] text-white text-xs font-bold">Add to RBI Masterlist</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveNewResident(e) {
+      e.preventDefault();
+      const newId = `RBI-QC-${10421 + state.residents.length}`;
+      state.residents.unshift({
+        rbiId: newId,
+        name: document.getElementById('newResName').value,
+        age: parseInt(document.getElementById('newResAge').value, 10),
+        sex: document.getElementById('newResSex').value,
+        civilStatus: 'Single',
+        purok: document.getElementById('newResPurok').value,
+        address: document.getElementById('newResAddress').value,
+        occupation: 'Private Employee',
+        voter: true,
+        sectors: ['Registered Voter'],
+        contact: '0917-555-0199'
+      });
+      closeModal();
+      renderScreen();
+      showToast(`Added fictional resident ${newId} to RBI.`, 'success');
+    }
+
+    function renderStaffBlotter() {
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-extrabold text-slate-900">Katarungang Pambarangay & Blotter Log</h1>
+              <p class="text-sm text-slate-500">Manage filed community complaints, issue Lupon mediation schedules, and record settlements.</p>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase text-slate-500">
+                  <th class="py-3 px-3">Case No.</th>
+                  <th class="py-3 px-3">Parties Involved</th>
+                  <th class="py-3 px-3">Nature of Complaint</th>
+                  <th class="py-3 px-3">Mediation / Hearing Schedule</th>
+                  <th class="py-3 px-3">Status</th>
+                  <th class="py-3 px-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-sm">
+                ${state.blotters.map(b => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="py-3.5 px-3 font-mono font-bold text-xs text-[#800000]">${b.caseNo}</td>
+                    <td class="py-3.5 px-3 text-xs">
+                      <p class="font-bold text-slate-900">Complainant: ${b.complainant}</p>
+                      <p class="text-slate-500">Respondent: ${b.respondent}</p>
+                    </td>
+                    <td class="py-3.5 px-3 text-xs">
+                      <p class="font-semibold text-slate-800">${b.category}</p>
+                      <p class="text-slate-500">${b.location}</p>
+                    </td>
+                    <td class="py-3.5 px-3 text-xs font-medium text-slate-700">${b.hearingDate}</td>
+                    <td class="py-3.5 px-3">${getBlotterBadge(b.status)}</td>
+                    <td class="py-3.5 px-3 text-right">
+                      <button onclick="openBlotterModal('${b.caseNo}')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">
+                        Schedule / Update
+                      </button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openBlotterModal(caseNo) {
+      const b = state.blotters.find(item => item.caseNo === caseNo);
+      if (!b) return;
+      openModal(`
+        <div class="p-6 border-b border-slate-200 flex items-center justify-between">
+          <div>
+            <span class="font-mono text-xs font-bold text-[#800000]">${b.caseNo}</span>
+            <h3 class="text-lg font-extrabold text-slate-900">Lupon Mediation & Case Status</h3>
+          </div>
+          <button onclick="closeModal()" class="p-2 text-slate-400">✕</button>
+        </div>
+        <div class="p-6 space-y-4 text-sm">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+            <p><strong>Narrative:</strong> ${b.narrative}</p>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Case Status</label>
+            <select id="modalBlotterStatus" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold">
+              <option ${b.status === 'Pending Hearing' ? 'selected' : ''}>Pending Hearing</option>
+              <option ${b.status === 'Mediation Scheduled' ? 'selected' : ''}>Mediation Scheduled</option>
+              <option ${b.status === 'Amicably Settled' ? 'selected' : ''}>Amicably Settled</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Mediation Schedule / Resolution Notes</label>
+            <input type="text" id="modalBlotterSched" value="${b.hearingDate}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300" />
+          </div>
+          <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold">Cancel</button>
+            <button onclick="saveBlotterUpdate('${b.caseNo}')" class="px-5 py-2 rounded-xl bg-[#800000] text-white text-xs font-bold">Update Case</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveBlotterUpdate(caseNo) {
+      const b = state.blotters.find(item => item.caseNo === caseNo);
+      if (b) {
+        b.status = document.getElementById('modalBlotterStatus').value;
+        b.hearingDate = document.getElementById('modalBlotterSched').value;
+      }
+      closeModal();
+      renderSidebar();
+      renderScreen();
+      showToast(`Case ${caseNo} updated to "${b.status}".`, 'success');
+    }
+
+    // =========================================================================
+    // 6. PROPOSAL REQUIREMENT CHECKLIST MODAL (For Instructor Rubric Review)
+    // =========================================================================
+    function openChecklistModal() {
+      openModal(`
+        <div class="p-6 border-b border-slate-200 flex items-center justify-between bg-slate-900 text-white">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Software Engineering Presentation Aid</span>
+            <h3 class="text-lg font-extrabold">Proposed Functional Requirements Checklist</h3>
+          </div>
+          <button onclick="closeModal()" class="p-2 text-slate-400 hover:text-white">✕</button>
+        </div>
+        <div class="p-6 space-y-4">
+          <p class="text-xs text-slate-600">
+            Click <strong>"Jump to Screen"</strong> on any functional requirement below to immediately navigate to its corresponding UI screen during your presentation or screenshot capture.
+          </p>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 border-b border-slate-200 font-bold text-slate-700">
+                  <th class="py-2.5 px-3">ID</th>
+                  <th class="py-2.5 px-3">Proposed Functional Requirement</th>
+                  <th class="py-2.5 px-3">Portal</th>
+                  <th class="py-2.5 px-3 text-right">Preview</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${state.proposalChecklist.map(item => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="py-2.5 px-3 font-mono font-bold text-[#800000]">${item.id}</td>
+                    <td class="py-2.5 px-3 font-medium text-slate-800">${item.name}</td>
+                    <td class="py-2.5 px-3 text-slate-500">${item.portal}</td>
+                    <td class="py-2.5 px-3 text-right">
+                      <button onclick="closeModal(); navigateTo('${item.screenId}')" class="px-2.5 py-1 rounded-lg bg-[#fdf2f2] hover:bg-[#800000] text-[#800000] hover:text-white font-bold transition">
+                        Jump to Screen &rarr;
+                      </button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // 7. HELPER UTILITIES (Badges, Modals, Toasts, Mobile Drawer)
+    // =========================================================================
+    function getStatusBadge(status) {
+      const map = {
+        'Submitted': 'bg-slate-100 text-slate-700 border-slate-300',
+        'Under Verification': 'bg-[#fdf2f2] text-[#800000] border-red-200',
+        'Ready for Pickup': 'bg-amber-100 text-amber-900 border-amber-300',
+        'Released': 'bg-emerald-100 text-emerald-800 border-emerald-200'
+      };
+      const cls = map[status] || 'bg-slate-100 text-slate-700';
+      return `<span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${cls}">${status}</span>`;
+    }
+
+    function getBlotterBadge(status) {
+      const map = {
+        'Pending Hearing': 'bg-rose-100 text-rose-800 border-rose-200',
+        'Mediation Scheduled': 'bg-amber-100 text-amber-900 border-amber-300',
+        'Amicably Settled': 'bg-emerald-100 text-emerald-800 border-emerald-200'
+      };
+      const cls = map[status] || 'bg-slate-100 text-slate-700';
+      return `<span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${cls}">${status}</span>`;
+    }
+
+    function openModal(html) {
+      const overlay = document.getElementById('modalOverlay');
+      const content = document.getElementById('modalContent');
+      content.innerHTML = html;
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById('modalOverlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const bg = type === 'success' ? 'bg-slate-900 border-emerald-500 text-white' : 'bg-[#4a0710] border-amber-400 text-white';
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border-l-4 shadow-lg text-xs sm:text-sm font-medium flex items-center justify-between gap-3 animate-fade-in ${bg}`;
+      toast.innerHTML = `<span>${message}</span><button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-white">✕</button>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        if (toast.parentElement) toast.remove();
+      }, 4000);
+    }
+
+    function toggleMobileMenu(forceState = null) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('mobileBackdrop');
+      const isOpen = !sidebar.classList.contains('-translate-x-full');
+      const shouldOpen = forceState !== null ? forceState : !isOpen;
+
+      if (shouldOpen) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => toggleMobileMenu());
+    document.getElementById('modalOverlay').addEventListener('click', (e) => {
+      if (e.target.id === 'modalOverlay') closeModal();
+    });
+
+    // Initialize Application on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      updateRoleButtons();
+      renderSidebar();
+      renderScreen();
+    });
+  </script>
+</body>
+</html>
